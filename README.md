@@ -4,7 +4,7 @@
 macOS 能用的 [Mousecape](https://github.com/alexzielenski/Mousecape) 主题：解包 `.cur`、按 1024 px
 母版重采样、换算热点、生成 `.cape`，并附带构建、校验、安装脚本。
 
-**[下载 Mac 安装包（DMG，v1.0.0）](https://github.com/yyyhhhcao/naiwa-cursor-macos/releases/download/v1.0.0/Naiwa-Cursors-1.0.0-universal.dmg)** · [观看 30 秒使用教程（普通话配音、中文字幕）](https://yyyhhhcao.github.io/naiwa-cursor-macos/tutorial.mp4) · macOS 15 或更新版本 · Apple Silicon / Intel
+**[下载 Mac 安装包（DMG，v1.0.0）](https://github.com/yyyhhhcao/naiwa-cursor-macos/releases/download/v1.0.0/Naiwa-Cursors-1.0.0-universal.dmg)** · [观看 19 秒全屏教程（普通话男声、中文字幕）](https://yyyhhhcao.github.io/naiwa-cursor-macos/tutorial.mp4?v=5a214e16) · macOS 15 或更新版本 · Apple Silicon / Intel
 
 1. 打开 DMG，把「奶蛙光标」拖到「应用程序」，然后从「应用程序」打开。
 2. 点击「启用主题」。首次使用会从本仓库的固定版本下载约 1.2 MB 的 macOS 主题并校验 SHA-256。DMG 只含程序、映射和授权说明。缓存成功后可离线启用，关闭应用、弹出 DMG 后仍然生效。
