@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "cape_name": "奶蛙 Naiwa",
+  "author": "Your Name",
+  "identifier": "com.github.naiwa-cursor-macos",
+  "canvas": 32,
+  "scales": [1, 2, 3],
+  "frame_duration": 1.0,
+  "notes": "canvas 为画布边长（单位：point）。scales 会分别输出 canvas×scale 像素的位图，供 Retina 屏使用。",
+  "cursors": [
+    {
+      "source": "normal_select",
+      "name_zh": "正常选择",
+      "windows_role": "Normal select",
+      "meme_form": "抱着深灰大箭头",
+      "macos": "com.apple.coregraphics.Arrow",
+      "macos_name": "Arrow（默认箭头）",
+      "note": "macOS 最核心的箭头指针，所有普通界面状态都会用到。"
+    },
+    {
+      "source": "text_select",
+      "name_zh": "文本选择",
+      "windows_role": "Text select",
+      "meme_form": "抱 I 形光标、托腮思考",
+      "macos": "com.apple.coregraphics.IBeam",
+      "macos_name": "IBeam（文本光标）",
+      "note": "鼠标经过可选文本时显示。热点在正中，符合文本光标的定位习惯。"
+    },
+    {
+      "source": "link_select",
+      "name_zh": "链接选择",
+      "windows_role": "Link select",
+      "meme_form": "伸手指向左上方",
+      "macos": "com.apple.cursor.13",
+      "macos_name": "Pointing（手形指针）",
+      "note": "macOS 把“手形指针”用于按钮与可点击元素，对应 Windows 的 Hand 角色。"
+    },
+    {
+      "source": "working_in_background",
+      "name_zh": "后台运行",
+      "windows_role": "Working in background",
+      "meme_form": "纯蓝环、捧腹大笑",
+      "macos": "com.apple.cursor.4",
+      "macos_name": "Busy（可继续操作的忙碌态）",
+      "note": "对应 Windows 的 AppStarting；macOS 只在少数耗时但可交互的场景短暂出现。"
+    },
+    {
+      "source": "vertical_resize",
+      "name_zh": "垂直调整",
+      "windows_role": "Vertical resize",
+      "meme_form": "攀着上下双向箭头",
+      "macos": "com.apple.cursor.23",
+      "macos_name": "Resize N-S（上下缩放）",
+      "note": "窗口上下边缘。"
+    },
+    {
+      "source": "horizontal_resize",
+      "name_zh": "水平调整",
+      "windows_role": "Horizontal resize",
+      "meme_form": "两臂拉开左右双向箭头",
+      "macos": "com.apple.cursor.19",
+      "macos_name": "Resize W-E（左右缩放）",
+      "note": "窗口左右边缘。"
+    },
+    {
+      "source": "diagonal_resize_nwse",
+      "name_zh": "斜向调整 1",
+      "windows_role": "Diagonal resize 1",
+      "meme_form": "斜拽 ↖↘ 双向箭头",
+      "macos": "com.apple.cursor.34",
+      "macos_name": "Window NW-SE（左上-右下缩放）",
+      "note": "对应 Windows 的 SizeNWSE。"
+    },
+    {
+      "source": "diagonal_resize_nesw",
+      "name_zh": "斜向调整 2",
+      "windows_role": "Diagonal resize 2",
+      "meme_form": "斜拽 ↙↗ 双向箭头",
+      "macos": "com.apple.cursor.30",
+      "macos_name": "Window NE-SW（右上-左下缩放）",
+      "note": "对应 Windows 的 SizeNESW。"
+    },
+    {
+      "source": "move",
+      "name_zh": "移动",
+      "windows_role": "Move",
+      "meme_form": "张开大手掌（画布抓手）",
+      "macos": "com.apple.coregraphics.Move",
+      "macos_name": "Move（移动/抓手）",
+      "note": "拖动窗口、画布平移时出现。"
+    },
+    {
+      "source": "help_select",
+      "name_zh": "帮助选择",
+      "windows_role": "Help select",
+      "meme_form": "抱箭头 + 大问号",
+      "macos": "com.apple.cursor.40",
+      "macos_name": "Help（问号指针）",
+      "note": "带帮助标记的控件上出现。"
+    },
+    {
+      "source": "unavailable",
+      "name_zh": "不可用",
+      "windows_role": "Unavailable",
+      "meme_form": "倒立、红色禁止符",
+      "macos": "com.apple.cursor.3",
+      "macos_name": "Forbidden（禁止）",
+      "note": "拖放到非法位置时出现。"
+    },
+    {
+      "source": "busy",
+      "name_zh": "忙碌",
+      "windows_role": "Busy",
+      "meme_form": "蓝环带时钟指针、捧腹大笑",
+      "macos": "com.apple.coregraphics.Wait",
+      "macos_name": "Wait（等待指针）",
+      "note": "macOS 原生的 Wait 是旋转风车；本主题为静态图，不会转动。"
+    },
+    {
+      "source": "alternate_select",
+      "name_zh": "候选选择",
+      "windows_role": "Alternative select",
+      "meme_form": "头顶向上箭头",
+      "macos": "com.apple.coregraphics.Alias",
+      "macos_name": "Alias（快捷方式箭头）",
+      "note": "Windows 的 UpArrow 在 macOS 没有同名角色，用“箭头 + 附加符号”的 Alias 承接最贴合。"
+    },
+    {
+      "source": "precision_select",
+      "name_zh": "精确选择",
+      "windows_role": "Precision select",
+      "meme_form": "戴眼镜抱十字准星",
+      "macos": "com.apple.cursor.7",
+      "macos_name": "Crosshair（十字准星）",
+      "note": "取色、截图框选等场景。"
+    },
+    {
+      "source": "handwriting",
+      "name_zh": "手写",
+      "windows_role": "Pen / NWPen",
+      "meme_form": "抱着大铅笔",
+      "macos": "com.apple.coregraphics.IBeamXOR",
+      "macos_name": "IBeamXOR（反色文本光标）",
+      "note": "macOS 没有钢笔指针，默认挂在反色文本光标上；如不需要可把 macos 设为 null。"
+    },
+    {
+      "source": "location_select",
+      "name_zh": "位置选择",
+      "windows_role": "Location select",
+      "meme_form": "手形 + 定位针",
+      "macos": null,
+      "macos_name": "（macOS 无对应角色）",
+      "note": "macOS 没有“位置/图钉”指针。想强行占用某个槽位，可填 com.apple.cursor.25 等空闲标识。"
+    },
+    {
+      "source": "person_select",
+      "name_zh": "个人选择",
+      "windows_role": "Person select",
+      "meme_form": "手形 + 小人",
+      "macos": null,
+      "macos_name": "（macOS 无对应角色）",
+      "note": "macOS 没有“用户/人物”指针，默认不安装；素材仍会导出到 assets/cursors 供二次创作。"
+    }
+  ]
+}

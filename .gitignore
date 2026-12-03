@@ -1,0 +1,9 @@
+# 构建中间产物与系统垃圾
+build/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 生成物里只提交 dist/ 与 assets/，二者便于直接下载和预览
+!dist/
+!assets/
