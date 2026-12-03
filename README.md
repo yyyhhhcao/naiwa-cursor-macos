@@ -27,15 +27,35 @@ python3 -m pip install pillow      # 仅构建需要
 make build                         # 生成 dist/Naiwa-macOS.cape 与 assets/
 ```
 
-装进系统：
+装进系统有两条路。**Apple Silicon 上推荐原生注入**，因为它不需要 Mousecape、也不依赖 Rosetta：
+
+### 路线 A · 原生注入（推荐）
+
+仓库自带一个 `tools/apply_cursors.c`：直接调 SkyLight 的 `CGSRegisterCursorWithImages`
+把 `.cape` 里的位图注册进当前登录会话，和 Mousecape 用的是同一条系统私有 API，
+但编译产物是原生 arm64。
+
+```bash
+make build          # 生成 .cape
+make install        # 编译注入器 → 备份原光标 → 装用户级 LaunchAgent
+make verify-native  # 读系统光标表，确认哪些真的生效了
+make uninstall      # 停止 agent 并从备份还原
+```
+
+为什么要常驻一个进程：CGS 的注册属于“发起注册的那条连接”，进程退出注册就失效。
+`make install` 因此装的是一个用户级 LaunchAgent（`~/Library/LaunchAgents/`），
+登录后自动生效，不需要 root、不写系统目录。
+
+### 路线 B · Mousecape（Intel Mac 或已装 Rosetta 时）
 
 1. 安装 [Mousecape](https://github.com/alexzielenski/Mousecape/releases)（拖进「应用程序」并首次打开，
    按提示在「系统设置 → 隐私与安全性」放行）。
-2. `make install`，或直接把 `dist/Naiwa-macOS.cape` 拖进 Mousecape 窗口。
+2. `make install-mousecape`，或直接把 `dist/Naiwa-macOS.cape` 拖进 Mousecape 窗口。
 3. 在 Mousecape 左侧选中 **奶蛙 Naiwa**，点 **Apply**。
 4. 想换回来：Mousecape 菜单 **Cape → Restore System Cursors**。
 
-> 也可以在 Finder 里双击 `scripts/安装奶蛙光标.command`：它会复制主题并唤起 Mousecape。
+> 注意：Mousecape 最后一版是 2020 年的 x86_64 构建。**没有 Rosetta 2 的 Apple Silicon 机器
+> 上它根本无法运行**（`arch -x86_64` 会报 `Bad CPU type in executable`），这条路走不通。
 
 ## 这份主题包含什么
 
@@ -46,6 +66,7 @@ make build                         # 生成 dist/Naiwa-macOS.cape 与 assets/
 | 映射指针 | 17 个状态中 **15 个**（`location_select`、`person_select` 在 macOS 无对应角色，素材仍导出） |
 | 热点 | 取自 `.cur` 最大尺寸项，按画布等比换算并取整 |
 | 静态 / 动画 | 全静态（Mac 的 Wait / Busy 原生是动画，这里以静态图替代） |
+| 实测生效 | macOS 27.2.1 / arm64 上 **13 / 15**（箭头与 I 形光标需特权，见「已知限制」） |
 
 尺寸与热点可以改：直接编辑 `theme.json` 的 `canvas`（如 `24`）或 `scales`，再 `make build` 即可。
 
@@ -60,8 +81,8 @@ macOS 的光标名分两类：`com.apple.coregraphics.*`（有语义名）和 `c
 
 | 序号 | 上游 `.cur` | 中文状态 | macOS 标识符 | 说明 |
 | --- | --- | --- | --- | --- |
-| 1 | `normal_select.cur` | 正常选择 | `com.apple.coregraphics.Arrow` | 默认箭头 |
-| 2 | `text_select.cur` | 文本选择 | `com.apple.coregraphics.IBeam` | 文本光标，热点居中 |
+| 1 | `normal_select.cur` | 正常选择 | `com.apple.coregraphics.Arrow` | 默认箭头，**需特权**（见下） |
+| 2 | `text_select.cur` | 文本选择 | `com.apple.coregraphics.IBeam` | 文本光标，热点居中，**需特权** |
 | 3 | `link_select.cur` | 链接选择 | `com.apple.cursor.13` | Pointing 手形指针 |
 | 4 | `working_in_background.cur` | 后台运行 | `com.apple.cursor.4` | 箭头 + 转圈（原生 15 帧动画） |
 | 5 | `vertical_resize.cur` | 垂直调整 | `com.apple.cursor.23` | Resize N-S |
@@ -85,8 +106,9 @@ macOS 的光标名分两类：`com.apple.coregraphics.*`（有语义名）和 `c
 ## 自检
 
 ```bash
-make verify      # 1) 校验 .cape 结构  2) 核对标识符在本机是否存在
-make probe       # 额外导出本机全部光标 PNG 到 build/live/，可人工比对
+make verify         # 1) 校验 .cape 结构  2) 核对标识符在本机是否存在
+make verify-native  # 从系统光标表读取实际尺寸，确认哪些指针真的换掉了
+make probe          # 导出本机全部光标 PNG 到 build/live/，可人工比对
 ```
 
 `verify` 会按 Mousecape 解析器（`MCCursor.m` 的 `_readFromDictionary:ofVersion:`）的规则检查：
@@ -95,11 +117,16 @@ make probe       # 额外导出本机全部光标 PNG 到 build/live/，可人�
 
 ## 已知限制
 
-- **macOS 没有原生光标主题**。换光标依赖 Mousecape；它会往系统里装一个特权 helper
-  （需要你输入密码），并在系统更新后偶尔失效，重装 Mousecape 即可。
-- **`com.apple.cursor.7`（十字准星）默认不注册**。系统会在某个应用第一次用到它时惰性注册，
-  Mousecape 的 `mousecloak` 带 listen 守护会补上；若某些截图/取色软件仍显示系统准星，
-  多半是被该应用自绘光标覆盖。
+- **macOS 没有原生光标主题**，只能靠私有 API 往会话里注册光标。本仓库走原生注入，
+  不依赖 Mousecape，也不需要 root；代价是要常驻一个用户级 agent。
+- **箭头与 I 形光标在用户态改不动**。`com.apple.coregraphics.Arrow` / `.IBeam` 由系统按
+  `CGSCursorID` 维护，按名字注册会返回 `kCGErrorSuccess` 但系统继续用内置位图——实测在
+  这两种尺寸/多倍图下均无效果。Mousecape 能改是因为它装了一个 **root 权限的特权 helper**
+  （SMJobBless）。所以在无 root 的前提下，本主题实际生效的是 **13 个**指针，鼠标默认箭头
+  仍是系统的。要连箭头一起换，需要 root helper，或换用 Mousecape。
+- **`com.apple.cursor.7`（十字准星）原本未注册**。它在系统里是惰性项，本仓库注入时会顺带
+  把它注册出来（实测注入后尺寸变为声明的 32×32）；若某些截图/取色软件仍显示系统准星，
+  多半是该应用自绘光标。
 - **序号会随 macOS 版本漂移**。本仓库在 macOS 26/27 上核对过；换系统后先跑 `make verify`。
   `com.apple.cursor.14 / .15 / .16`（计数指针）在这些版本上已不存在。
 - **全静态**。忙碌/等待类指针不会转动；上游素材本身也是静态图。
@@ -119,10 +146,12 @@ make probe       # 额外导出本机全部光标 PNG 到 build/live/，可人�
 │   ├── build_theme.py          # 构建 .cape / PNG / 预览图
 │   ├── validate_cape.py        # 结构自检
 │   ├── verify_mapping.py       # 标识符本机核对
-│   └── probe_cursors.c         # SkyLight 光标枚举（只读）
+│   ├── verify_native.py        # 读取系统光标表，确认注入是否生效
+│   ├── probe_cursors.c         # SkyLight 光标枚举（只读）
+│   └── apply_cursors.c         # 原生注入器（dump / restore / apply / serve）
 ├── assets/                     # 生成的位图与预览图
 ├── dist/Naiwa-macOS.cape       # 可直接拖进 Mousecape 的主题包
-└── scripts/                    # 安装 / 卸载 / 双击安装入口
+└── scripts/                    # 原生安装 / 卸载、Mousecape 安装、双击入口
 ```
 
 ## 致谢与授权
@@ -130,6 +159,7 @@ make probe       # 额外导出本机全部光标 PNG 到 build/live/，可人�
 - 原始美术与 Windows 实现：[@65636](https://github.com/65636) 的 [naiwa-cursor](https://github.com/65636/naiwa-cursor)。
   上游仓库目前**没有 LICENSE 文件**，按默认版权规则素材仍归作者所有，公开分发前请先征得同意，
   或只公开代码、把 `source/masters` 与 `source/cur` 换成用户自行下载的步骤。详见 [NOTICE.md](NOTICE.md)。
-- macOS 侧的光标注入由 [Mousecape](https://github.com/alexzielenski/Mousecape)（BSD-2-Clause）提供；
-  `.cape` 格式与光标标识符表参考其源码 `MCDefs.m` / `MCCursor.m`。
+- `.cape` 格式与光标标识符表参考 [Mousecape](https://github.com/alexzielenski/Mousecape)
+  （BSD-2-Clause）的 `MCDefs.m` / `MCCursor.m` / `restore.m`；`tools/apply_cursors.c` 是本仓库
+  自行实现的注入器，不含其代码，只调用同一条公开可枚举的系统私有 API。
 - 本仓库的脚本与工具以 MIT 许可发布（见 [LICENSE](LICENSE)），不覆盖上游美术素材。

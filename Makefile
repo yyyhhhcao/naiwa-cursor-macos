@@ -2,11 +2,12 @@
 
 PYTHON ?= python3
 CAPE   := dist/Naiwa-macOS.cape
+LABEL  := com.github.naiwa-cursor-macos.agent
 
-.PHONY: help build verify check install uninstall probe clean
+.PHONY: help build verify check install uninstall verify-native probe install-mousecape uninstall-mousecape clean
 
 help: ## 显示可用命令
-	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 build: ## 由母版生成 PNG、.cape 与预览图
 	$(PYTHON) tools/build_theme.py
@@ -17,15 +18,24 @@ verify: ## 校验 .cape 结构 + 核对本机光标标识符
 
 check: build verify ## 构建后立即自检（CI 可用）
 
-install: $(CAPE) ## 复制主题到 Mousecape 主题库
-	bash scripts/install.sh --open
+install: $(CAPE) ## 原生安装：编译注入器 + 常驻 agent（推荐）
+	bash scripts/install-native.sh
 
-uninstall: ## 从 Mousecape 主题库移除
-	bash scripts/uninstall.sh
+uninstall: ## 卸载原生安装并还原系统光标
+	bash scripts/uninstall-native.sh
+
+verify-native: ## 确认主题光标是否真的注册生效
+	$(PYTHON) tools/verify_native.py
 
 probe: ## 导出本机全部光标图像，便于人工核对映射
 	$(PYTHON) tools/verify_mapping.py
 	./build/probe_cursors build/live
+
+install-mousecape: $(CAPE) ## 旧路线：复制 .cape 到 Mousecape 主题库
+	bash scripts/install.sh --open
+
+uninstall-mousecape: ## 旧路线：从 Mousecape 主题库移除
+	bash scripts/uninstall.sh
 
 clean: ## 清理构建产物（保留 dist 与 assets）
 	rm -rf build

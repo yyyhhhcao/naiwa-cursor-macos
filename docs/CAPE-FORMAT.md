@@ -71,7 +71,21 @@ hotSpot  = (HotSpotX, HotSpotY);          // 直接就是 point 坐标
 
 ## 如何应用
 
-Mousecape 通过 `mousecloak`（特权 helper）调用
+Mousecape 通过 `mousecloak` 调用
 `CGSRegisterCursorWithImages(connection, name, true, true, size, hotspot, frameCount, frameDuration, images, &seed)`
-把位图注册成同名光标。未注册的名字会在系统首次使用时惰性注册，`mousecloak` 的 listen 模式
-负责在那之后补写。
+把位图注册成同名光标。本仓库的 `tools/apply_cursors.c` 复刻了同样的调用，只是不需要 App。
+
+实测（macOS 27.2.1 / arm64）得到三条与格式无关、但决定主题能否见效的结论：
+
+1. **注册是连接级的**。注册属于发起调用的那个 CGSConnection，进程退出即失效，
+   所以必须常驻一个进程（Mousecape 留 `mousecloak --listen`，本仓库装 LaunchAgent）。
+2. **`Representations` 的每一项是同一帧的不同倍率**，纵向堆叠帧；
+   注册时按数组顺序交给系统，`FrameCount` 单独给。
+3. **`com.apple.coregraphics.Arrow` / `.IBeam` 无视用户态注册**：调用返回
+   `kCGErrorSuccess`，但系统继续用内置位图（换尺寸、换倍率均无效）。
+   这两个由 `CGSCursorID` 维护，只有 root 权限的 helper 能替换；其余
+   `com.apple.cursor.NN` 与 `Move` / `Wait` / `Alias` / `IBeamXOR` 都能生效。
+
+另外，Mousecape 的 `restore.m` 在应用前会先 `CoreCursorUnregisterAll` 再
+`CoreCursorSet(0…44)` 重建内置光标表；本仓库的注入器在 apply/restore 前也做同样的事，
+否则部分内置光标不会被后续注册覆盖。
