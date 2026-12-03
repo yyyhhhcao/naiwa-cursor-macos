@@ -4,7 +4,11 @@
   "author": "Your Name",
   "identifier": "com.github.naiwa-cursor-macos",
   "canvas": 32,
-  "scales": [1, 2, 3],
+  "scales": [
+    1,
+    2,
+    3
+  ],
   "frame_duration": 1.0,
   "notes": "canvas 为画布边长（单位：point）。scales 会分别输出 canvas×scale 像素的位图，供 Retina 屏使用。",
   "cursors": [
@@ -148,18 +152,18 @@
       "name_zh": "位置选择",
       "windows_role": "Location select",
       "meme_form": "手形 + 定位针",
-      "macos": null,
-      "macos_name": "（macOS 无对应角色）",
-      "note": "macOS 没有“位置/图钉”指针。想强行占用某个槽位，可填 com.apple.cursor.25 等空闲标识。"
+      "macos": "com.apple.cursor.11",
+      "macos_name": "ClosedHand（抓取手形）",
+      "note": "macOS 没有“图钉”指针，这里借用闭合手形槽位（拖动窗口/拖拽时出现）。上游这张图本身就是手形 + 定位针，视觉上最接近。"
     },
     {
       "source": "person_select",
       "name_zh": "个人选择",
       "windows_role": "Person select",
       "meme_form": "手形 + 小人",
-      "macos": null,
-      "macos_name": "（macOS 无对应角色）",
-      "note": "macOS 没有“用户/人物”指针，默认不安装；素材仍会导出到 assets/cursors 供二次创作。"
+      "macos": "com.apple.cursor.12",
+      "macos_name": "OpenHand（张开手形）",
+      "note": "macOS 没有“人物”指针，借用张开手形槽位（可拖拽区域上出现）。同样是一只手 + 附加小符号的造型。"
     }
   ]
 }

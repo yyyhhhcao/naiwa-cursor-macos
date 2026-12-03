@@ -63,10 +63,10 @@ make uninstall      # 停止 agent 并从备份还原
 | --- | --- |
 | 画布 | 32 × 32 pt（与 Windows 版 32 px 视觉一致） |
 | 位图 | `@1x` / `@2x` / `@3x` → 32 / 64 / 96 px，Retina 不虚 |
-| 映射指针 | 17 个状态中 **15 个**（`location_select`、`person_select` 在 macOS 无对应角色，素材仍导出） |
+| 映射指针 | **17 / 17 全部映射**（`location_select`、`person_select` 借用两个手形槽位） |
 | 热点 | 取自 `.cur` 最大尺寸项，按画布等比换算并取整 |
 | 静态 / 动画 | 全静态（Mac 的 Wait / Busy 原生是动画，这里以静态图替代） |
-| 实测生效 | macOS 27.2.1 / arm64 上 **13 / 15**（箭头与 I 形光标需特权，见「已知限制」） |
+| 实测生效 | macOS 27.2.1 / arm64 用户态 **15 / 17**（箭头与 I 形光标需 root，见下） |
 
 尺寸与热点可以改：直接编辑 `theme.json` 的 `canvas`（如 `24`）或 `scales`，再 `make build` 即可。
 
@@ -79,29 +79,108 @@ make uninstall      # 停止 agent 并从备份还原
 macOS 的光标名分两类：`com.apple.coregraphics.*`（有语义名）和 `com.apple.cursor.NN`（系统内序号）。
 序号表来自 Mousecape 源码 `MCDefs.m`，本仓库用 `tools/probe_cursors.c` 在你自己的机器上复核过。
 
-| 序号 | 上游 `.cur` | 中文状态 | macOS 标识符 | 说明 |
-| --- | --- | --- | --- | --- |
-| 1 | `normal_select.cur` | 正常选择 | `com.apple.coregraphics.Arrow` | 默认箭头，**需特权**（见下） |
-| 2 | `text_select.cur` | 文本选择 | `com.apple.coregraphics.IBeam` | 文本光标，热点居中，**需特权** |
-| 3 | `link_select.cur` | 链接选择 | `com.apple.cursor.13` | Pointing 手形指针 |
-| 4 | `working_in_background.cur` | 后台运行 | `com.apple.cursor.4` | 箭头 + 转圈（原生 15 帧动画） |
-| 5 | `vertical_resize.cur` | 垂直调整 | `com.apple.cursor.23` | Resize N-S |
-| 6 | `horizontal_resize.cur` | 水平调整 | `com.apple.cursor.19` | Resize W-E |
-| 7 | `diagonal_resize_nwse.cur` | 斜向调整 1 | `com.apple.cursor.34` | Window NW-SE |
-| 8 | `diagonal_resize_nesw.cur` | 斜向调整 2 | `com.apple.cursor.30` | Window NE-SW |
-| 9 | `move.cur` | 移动 | `com.apple.coregraphics.Move` | 抓手 |
-| 10 | `help_select.cur` | 帮助选择 | `com.apple.cursor.40` | Help |
-| 11 | `unavailable.cur` | 不可用 | `com.apple.cursor.3` | Forbidden |
-| 12 | `busy.cur` | 忙碌 | `com.apple.coregraphics.Wait` | 原生是旋转风车（30 帧） |
-| 13 | `alternate_select.cur` | 候选选择 | `com.apple.coregraphics.Alias` | macOS 无 UpArrow 角色，取“箭头 + 符号”的 Alias |
-| 14 | `precision_select.cur` | 精确选择 | `com.apple.cursor.7` | Crosshair，**按需注册**，见下方说明 |
-| 15 | `handwriting.cur` | 手写 | `com.apple.coregraphics.IBeamXOR` | macOS 无钢笔指针，挂在反色文本光标上 |
-| 16 | `location_select.cur` | 位置选择 | —（未映射） | macOS 无“图钉”指针 |
-| 17 | `person_select.cur` | 个人选择 | —（未映射） | macOS 无“人物”指针 |
+| 序号 | 上游 `.cur` | 中文状态 | macOS 标识符 | 引擎 | 生效 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `normal_select.cur` | 正常选择 | `com.apple.coregraphics.Arrow` | 默认箭头 | ❌ 需 root |
+| 2 | `text_select.cur` | 文本选择 | `com.apple.coregraphics.IBeam` | 文本光标 | ❌ 需 root |
+| 3 | `link_select.cur` | 链接选择 | `com.apple.cursor.13` | 指点手形 | ✅ |
+| 4 | `working_in_background.cur` | 后台运行 | `com.apple.cursor.4` | 忙碌（箭头+转圈） | ✅ |
+| 5 | `vertical_resize.cur` | 垂直调整 | `com.apple.cursor.23` | 缩放 南北 | ✅ |
+| 6 | `horizontal_resize.cur` | 水平调整 | `com.apple.cursor.19` | 缩放 东西 | ✅ |
+| 7 | `diagonal_resize_nwse.cur` | 斜向调整 1 | `com.apple.cursor.34` | 窗口角 西北-东南 | ✅ |
+| 8 | `diagonal_resize_nesw.cur` | 斜向调整 2 | `com.apple.cursor.30` | 窗口角 东北-西南 | ✅ |
+| 9 | `move.cur` | 移动 | `com.apple.coregraphics.Move` | 抓手 | ✅ |
+| 10 | `help_select.cur` | 帮助选择 | `com.apple.cursor.40` | 帮助 | ✅ |
+| 11 | `unavailable.cur` | 不可用 | `com.apple.cursor.3` | 禁止 | ✅ |
+| 12 | `busy.cur` | 忙碌 | `com.apple.coregraphics.Wait` | 等待 | ✅ |
+| 13 | `alternate_select.cur` | 候选选择 | `com.apple.coregraphics.Alias` | 快捷方式（箭头+符号） | ✅ |
+| 14 | `precision_select.cur` | 精确选择 | `com.apple.cursor.7` | 十字准星 | ✅ |
+| 15 | `handwriting.cur` | 手写 | `com.apple.coregraphics.IBeamXOR` | 反色文本光标 | ✅ |
+| 16 | `location_select.cur` | 位置选择 | `com.apple.cursor.11` | 闭合手形（借用） | ✅ |
+| 17 | `person_select.cur` | 个人选择 | `com.apple.cursor.12` | 张开手形（借用） | ✅ |
+
+第 16、17 项在 macOS 没有原生对应角色（没有“图钉”和“人物”指针），这里**借用两个手形槽位**：
+上游这两张图本身就是“手 + 小物件”，放在闭合/张开手形上视觉成立，且拖拽窗口时就能看到。
+完整的 43 个槽位清单见 [docs/SLOTS.md](docs/SLOTS.md)。
 
 想重新分配，直接改 `theme.json` 里对应条目的 `macos` 字段：填标识符字符串即可生效，
 填 `null` 表示只导出素材不安装；写数组（如 `["com.apple.cursor.2", "com.apple.cursor.13"]`）
 可以把同一张图写进多个槽位。
+
+## 为什么不是 17/17 立刻全部生效
+
+三层原因，逐层收窄：
+
+1. **素材层** — 上游 17 个 `.cur` 都在，没有缺失。
+2. **槽位层** — macOS 没有“图钉”“人物”“钢笔”这三种指针。钢笔（`handwriting`）挂到反色文本
+   光标 `.IBeamXOR` 上；图钉与人物最初直接跳过，所以只能 15/17。现在把它们**借用**到闭合手形
+   `.11` 与张开手形 `.12`（两张图本来就是“手 + 小物件”），**映射层面已经是 17/17**。
+3. **权限层（真正的卡点）** — `com.apple.coregraphics.Arrow` 与 `.IBeam` 由系统按 `CGSCursorID`
+   维护。用户态调用 `CGSRegisterCursorWithImages` 会返回 `kCGErrorSuccess`，但系统继续画内置位图。
+   我实测过：换尺寸、换倍率、先 `CoreCursorUnregisterAll` 再 `CoreCursorSet(0…44)` 重建内置表，
+   全部无效；而**同一批调用**里 `com.apple.cursor.3` 等立刻变成 32×32。
+   这两个只有 root 权限的 helper 能替换——这正是 Mousecape 要装 SMJobBless 特权 helper 的原因。
+   **所以用户态的天花板是 15/17。**
+
+## 如何做到 17/17（需要 root）
+
+先用一行命令验证 root 到底管不管用。前台运行，`Ctrl-C` 结束即还原、注销后彻底复位：
+
+```bash
+cd ~/Documents/deepseek-harness/default-workspace/naiwa-cursor-macos
+sudo launchctl asuser "$(id -u)" "$PWD/build/apply_cursors" serve "$PWD/dist/Naiwa-MacOS.cape"
+```
+
+然后看桌面上的箭头：
+
+- **变成奶蛙** → root 有效，用下面的 LaunchDaemon 持久化；
+- **没变** → 这台系统上 root 也覆盖不了内置箭头，就接受 15/17，或改用 Mousecape（需 Rosetta）。
+
+确认有效后持久化（root 常驻，侵入性高于用户级 agent，请自行权衡）：
+
+```bash
+sudo tee /Library/LaunchDaemons/com.github.naiwa-cursor-macos.root.plist >/dev/null <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.github.naiwa-cursor-macos.root</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/launchctl</string><string>asuser</string><string>501</string>
+    <string>/完整路径/build/apply_cursors</string><string>serve</string>
+    <string>/完整路径/dist/Naiwa-MacOS.cape</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+</dict></plist>
+EOF
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.github.naiwa-cursor-macos.root.plist
+```
+
+把 `501` 换成 `id -u` 的输出、把两个绝对路径补全。撤销：
+
+```bash
+sudo launchctl bootout system/com.github.naiwa-cursor-macos.root
+sudo rm /Library/LaunchDaemons/com.github.naiwa-cursor-macos.root.plist
+```
+
+> 这一节只写了做法、没有替你执行：本会话没有 root 权限，且 root 常驻进程属于强侵入操作，
+> 应由你确认后手动装。
+
+## 自定义与排查流程
+
+改映射、加指针、换画布都走同一条链路：
+
+```bash
+make probe        # ① 导出本机全部 43 个槽位的 PNG 与尺寸 → build/live/
+$EDITOR theme.json # ② 改 macos 字段：字符串 / null / 数组均可
+make build        # ③ 重建 .cape、@1x@2x@3x 位图与预览图
+launchctl kickstart -k "gui/$UID/com.github.naiwa-cursor-macos.agent"   # ④ 重载常驻 agent
+make verify-native # ⑤ 读系统光标表，确认哪些真的生效
+```
+
+`build/live/` 里是每个槽位在当前系统上的**真实图像**，命名就是标识符——图钉槽位漂移、
+某个 `.cursor.NN` 换了含义时，看图就能认出来，不必猜。完整槽位表见 [docs/SLOTS.md](docs/SLOTS.md)。
 
 ## 自检
 
@@ -119,11 +198,9 @@ make probe          # 导出本机全部光标 PNG 到 build/live/，可人工�
 
 - **macOS 没有原生光标主题**，只能靠私有 API 往会话里注册光标。本仓库走原生注入，
   不依赖 Mousecape，也不需要 root；代价是要常驻一个用户级 agent。
-- **箭头与 I 形光标在用户态改不动**。`com.apple.coregraphics.Arrow` / `.IBeam` 由系统按
-  `CGSCursorID` 维护，按名字注册会返回 `kCGErrorSuccess` 但系统继续用内置位图——实测在
-  这两种尺寸/多倍图下均无效果。Mousecape 能改是因为它装了一个 **root 权限的特权 helper**
-  （SMJobBless）。所以在无 root 的前提下，本主题实际生效的是 **13 个**指针，鼠标默认箭头
-  仍是系统的。要连箭头一起换，需要 root helper，或换用 Mousecape。
+- **箭头与 I 形光标在用户态改不动**（详见上文「为什么不是 17/17」）。无 root 时实际生效
+  **15 个**指针，默认箭头与 I 形文本光标仍是系统的；要连这两个一起换，需要 root helper
+  或 Mousecape。
 - **`com.apple.cursor.7`（十字准星）原本未注册**。它在系统里是惰性项，本仓库注入时会顺带
   把它注册出来（实测注入后尺寸变为声明的 32×32）；若某些截图/取色软件仍显示系统准星，
   多半是该应用自绘光标。
@@ -149,6 +226,9 @@ make probe          # 导出本机全部光标 PNG 到 build/live/，可人工�
 │   ├── verify_native.py        # 读取系统光标表，确认注入是否生效
 │   ├── probe_cursors.c         # SkyLight 光标枚举（只读）
 │   └── apply_cursors.c         # 原生注入器（dump / restore / apply / serve）
+├── docs/
+│   ├── CAPE-FORMAT.md          # .cape 格式与实测结论
+│   └── SLOTS.md                # 本机 43 个可用槽位清单
 ├── assets/                     # 生成的位图与预览图
 ├── dist/Naiwa-macOS.cape       # 可直接拖进 Mousecape 的主题包
 └── scripts/                    # 原生安装 / 卸载、Mousecape 安装、双击入口
