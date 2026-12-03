@@ -35,13 +35,12 @@ static NSData *pixels(CGImageRef image) {
     return data;
 }
 
-static BOOL matches(NSCursor *cursor, NSDictionary *definition, NSString *assetPath) {
+static BOOL matches(NSCursor *cursor, NSDictionary *definition, NSData *file) {
     if (!cursor || !definition) return NO;
     NSSize size = NSMakeSize([definition[@"PointsWide"] doubleValue], [definition[@"PointsHigh"] doubleValue]);
     NSPoint hot = NSMakePoint([definition[@"HotSpotX"] doubleValue], [definition[@"HotSpotY"] doubleValue]);
     if (!NSEqualSizes(cursor.image.size, size) || !NSEqualPoints(cursor.hotSpot, hot)) return NO;
 
-    NSData *file = [NSData dataWithContentsOfFile:assetPath];
     NSBitmapImageRep *expected = file ? [NSBitmapImageRep imageRepWithData:file] : nil;
     if (!expected) return NO;
     NSData *reference = pixels(expected.CGImage);
@@ -96,7 +95,8 @@ static void showRoles(NSArray *entries) {
 
 int main(int argc, const char **argv) {
     @autoreleasepool {
-        if (argc != 3) return 2;
+        BOOL bundled = argc == 4 && !strcmp(argv[1], "verify-cape");
+        if (argc != 3 && !bundled) return 2;
         NSString *root = @(argv[2]);
         NSData *json = [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"theme.json"]];
         NSDictionary *theme = json ? [NSJSONSerialization JSONObjectWithData:json options:0 error:nil] : nil;
@@ -107,10 +107,10 @@ int main(int argc, const char **argv) {
             showRoles(entries);
             return 0;
         }
-        if (strcmp(argv[1], "verify")) return 2;
+        if (!bundled && strcmp(argv[1], "verify")) return 2;
         NSString *cape = [@"dist" stringByAppendingPathComponent:theme[@"cape_file"] ?: @"Naiwa-macOS.cape"];
         NSDictionary *definitions = [NSDictionary dictionaryWithContentsOfFile:
-            [root stringByAppendingPathComponent:cape]][@"Cursors"];
+            (bundled ? @(argv[3]) : [root stringByAppendingPathComponent:cape])][@"Cursors"];
         NSMutableSet *matched = [NSMutableSet set];
         for (NSDictionary *entry in entries) {
             id targets = entry[@"macos"];
@@ -118,8 +118,10 @@ int main(int argc, const char **argv) {
             NSCursor *cursor = systemCursor(entry[@"appkit"]);
             NSString *source = entry[@"source"];
             NSString *asset = [NSString stringWithFormat:@"assets/cursors/%@@%@x.png", source, [theme[@"scales"] firstObject]];
-            BOOL ok = [target isKindOfClass:NSString.class] &&
-                matches(cursor, definitions[target], [root stringByAppendingPathComponent:asset]);
+            NSDictionary *definition = [target isKindOfClass:NSString.class] ? definitions[target] : nil;
+            NSData *reference = bundled ? [definition[@"Representations"] firstObject] :
+                [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:asset]];
+            BOOL ok = matches(cursor, definition, reference);
             if (ok) [matched addObject:source];
             printf("%s  %s  %s\n", ok ? "匹配" : "未匹配", source.UTF8String, [entry[@"trigger"] UTF8String]);
         }

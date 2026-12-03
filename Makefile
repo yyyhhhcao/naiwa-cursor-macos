@@ -46,3 +46,7 @@ uninstall-mousecape: ## 旧路线：从 Mousecape 主题库移除
 
 clean: ## 清理构建产物（保留 dist 与 assets）
 	rm -rf build
+
+.PHONY: dmg
+dmg: ## 打包 macOS 通用应用与下载镜像
+	bash scripts/build-dmg.sh

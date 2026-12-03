@@ -1,82 +1,81 @@
 #!/usr/bin/env bash
-# 原生安装：编译注入器 → 备份当前光标 → 装一个 LaunchAgent 常驻注册主题。
-#
-# 为什么需要常驻进程：CGSRegisterCursorWithImages 的注册属于调用它的“连接”，
-# 进程一退出注册就失效。Mousecape 的做法也是留一个 mousecloak 守护进程，
-# 这里用用户级 LaunchAgent（不需要 root、不需要装第三方 App）。
-#
-# 卸载：scripts/uninstall-native.sh
+# 源码安装现场编译。DMG 提供已编译的 helper 和已校验的缓存主题。
 set -euo pipefail
-
+umask 077
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN="$ROOT/build/apply_cursors"
-CAPE="$ROOT/dist/Naiwa-macOS.cape"
-LABEL="com.github.naiwa-cursor-macos.agent"
-PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LABEL=com.github.naiwa-cursor-macos.agent
+DOMAIN="gui/$UID"
 SUPPORT="$HOME/Library/Application Support/NaiwaCursors"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+die() { echo "$*" >&2; exit 1; }
 
-die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
-say() { printf '\033[32m✓\033[0m %s\n' "$*"; }
+mkdir -p "$SUPPORT" "$HOME/Library/LaunchAgents"
+/usr/bin/shlock -p "$$" -f "$SUPPORT/operation.lock" || die "另一个光标操作正在运行。"
+stage=$(mktemp -d "$SUPPORT/.install.XXXXXX")
+trap 'rm -rf "$stage"; rm -f "$SUPPORT/operation.lock"' EXIT
 
-[ "$(uname -s)" = "Darwin" ] || die "只在 macOS 上可用。"
-[ -f "$CAPE" ] || die "找不到 $CAPE，请先运行 make build。"
-command -v clang >/dev/null || die "需要 Xcode 命令行工具（clang）。"
-
-# 1. 编译注入器
-mkdir -p "$ROOT/build"
-clang -O2 -o "$BIN" "$ROOT/tools/apply_cursors.c" \
-  -F/System/Library/PrivateFrameworks -framework SkyLight \
-  -framework CoreFoundation -framework CoreGraphics -framework ImageIO
-say "注入器已编译：$BIN"
-
-# 2. 备份当前光标（只在第一次安装时备份，避免把主题自己的光标当成原件）
-if [ ! -f "$SUPPORT/backup-original/metadata.tsv" ]; then
-  mkdir -p "$SUPPORT"
-  "$BIN" dump "$SUPPORT/backup-original" >/dev/null
-  say "已备份系统原始光标 → $SUPPORT/backup-original"
+if [[ ${1:-} == --bundled ]]; then
+  [[ $# == 3 && -x "$2" && -s "$3" ]] || die "应用组件或主题文件不完整。"
+  CAPE=$3
+  # Keep the agent alive after ejecting the DMG, relocating the GUI or updating it.
+  hash=$(/usr/bin/shasum -a 256 "$2" | cut -d' ' -f1)
+  mkdir -p "$SUPPORT/bin"
+  BIN="$SUPPORT/bin/apply_cursors-$hash"
+  /usr/bin/install -m 700 "$2" "$stage/helper"
+  mv -f "$stage/helper" "$BIN"
 else
-  "$BIN" backup-aliases "$SUPPORT/backup-original"
-  say "保留已有备份：$SUPPORT/backup-original"
+  BIN="$ROOT/build/apply_cursors"
+  CAPE="$ROOT/dist/Naiwa-macOS.cape"
+  [[ -s "$CAPE" ]] || die "找不到主题，请先运行 make build。"
+  mkdir -p "$ROOT/build"
+  clang -O2 -o "$BIN" "$ROOT/tools/apply_cursors.c" \
+    -framework CoreFoundation -framework CoreGraphics -framework ImageIO
 fi
 
-# 3. 写 LaunchAgent
-mkdir -p "$HOME/Library/LaunchAgents"
-cat > "$PLIST" <<PLIST_EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>$LABEL</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>$BIN</string>
-    <string>serve</string>
-    <string>$CAPE</string>
-  </array>
-  <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
-  <key>ProcessType</key><string>Background</string>
-  <key>StandardOutPath</key><string>$SUPPORT/agent.log</string>
-  <key>StandardErrorPath</key><string>$SUPPORT/agent.log</string>
-</dict>
-</plist>
-PLIST_EOF
-say "已写入 $PLIST"
-
-# 4. 加载并启动
-launchctl bootout "gui/$UID/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$UID" "$PLIST"
-sleep 2
-
-if launchctl print "gui/$UID/$LABEL" | grep -E "^[[:space:]]*state = running$" >/dev/null; then
-  say "常驻 agent 已启动，登录后自动生效"
+backup="$SUPPORT/backup-original"
+if [[ -s "$backup/metadata.tsv" ]]; then
+  "$BIN" backup-aliases "$backup"
+elif [[ ! -e "$backup" ]]; then
+  "$BIN" dump "$stage/backup" >/dev/null
+  mv "$stage/backup" "$backup"
 else
-  die "agent 启动失败，查看 $SUPPORT/agent.log"
+  die "现有备份不完整，请检查 $backup。"
 fi
 
-cat <<EOF
+next="$stage/agent.plist"
+plutil -create xml1 "$next"
+plutil -insert Label -string "$LABEL" "$next"
+plutil -insert ProgramArguments -array "$next"
+plutil -insert ProgramArguments.0 -string "$BIN" "$next"
+plutil -insert ProgramArguments.1 -string serve "$next"
+plutil -insert ProgramArguments.2 -string "$CAPE" "$next"
+plutil -insert RunAtLoad -bool YES "$next"
+plutil -insert KeepAlive -dictionary "$next"
+plutil -insert KeepAlive.SuccessfulExit -bool NO "$next"
+plutil -insert ProcessType -string Background "$next"
+plutil -insert StandardOutPath -string "$SUPPORT/agent.log" "$next"
+plutil -insert StandardErrorPath -string "$SUPPORT/agent.log" "$next"
 
-下一步自检：
-  make verify-native      # 逐款核对 AppKit 光标的图像和热点
-  bash scripts/uninstall-native.sh   # 一键还原系统光标
-EOF
+[[ ! -f "$PLIST" ]] || cp "$PLIST" "$stage/previous.plist"
+loaded=false
+if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+  loaded=true
+  launchctl bootout "$DOMAIN/$LABEL"
+fi
+if mv -f "$next" "$PLIST" && launchctl bootstrap "$DOMAIN" "$PLIST"; then
+  sleep 2
+  if launchctl print "$DOMAIN/$LABEL" | grep -E '^[[:space:]]*state = running$' >/dev/null; then
+    echo "已启用奶蛙光标，登录时自动应用。"
+    exit 0
+  fi
+fi
+
+# Recover the previous CLI or app installation if the new agent cannot start.
+launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+if [[ -f "$stage/previous.plist" ]]; then
+  mv -f "$stage/previous.plist" "$PLIST"
+  if $loaded; then launchctl bootstrap "$DOMAIN" "$PLIST"; fi
+else
+  rm -f "$PLIST"
+fi
+die "登录代理启动失败，请查看 $SUPPORT/agent.log。"

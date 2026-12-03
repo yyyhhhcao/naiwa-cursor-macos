@@ -7,3 +7,7 @@ __pycache__/
 # 生成物里只提交 dist/ 与 assets/，二者便于直接下载和预览
 !dist/
 !assets/
+
+# 下载镜像上传到 GitHub Releases
+dist/*.dmg
+dist/*.dmg.sha256

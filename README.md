@@ -4,6 +4,14 @@
 macOS 能用的 [Mousecape](https://github.com/alexzielenski/Mousecape) 主题：解包 `.cur`、按 1024 px
 母版重采样、换算热点、生成 `.cape`，并附带构建、校验、安装脚本。
 
+**[下载 Mac 安装包（DMG，v1.0.0）](https://github.com/yyyhhhcao/naiwa-cursor-macos/releases/download/v1.0.0/Naiwa-Cursors-1.0.0-universal.dmg)** · macOS 15 或更新版本 · Apple Silicon / Intel
+
+1. 打开 DMG，把「奶蛙光标」拖到「应用程序」，然后从「应用程序」打开。
+2. 点击「启用主题」。首次使用会从本仓库的固定版本下载约 1.2 MB 的 macOS 主题并校验 SHA-256。DMG 只含程序、映射和授权说明。缓存成功后可离线启用，关闭应用、弹出 DMG 后仍然生效。
+3. 点击「试用 17 款」，把鼠标移到各个名称上。要卸载，先点「停用并还原」，再将应用移到废纸篓。
+
+v1.0.0 使用本地 ad-hoc 签名，未通过 Apple 公证。若首次打开被系统拦截，请先核对下载来源，按 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445) 操作。Release 同时提供镜像的 SHA-256 校验文件。
+
 ![预览](assets/preview.png)
 
 ## 为什么需要转换
@@ -16,7 +24,9 @@ macOS 能用的 [Mousecape](https://github.com/alexzielenski/Mousecape) 主题�
 
 所以本仓库做的就是这条链路的中间层：**`.cur` / 母版 PNG → `.cape`**。
 
-## 快速开始
+## 从源码使用
+
+维护者可在配有 macOS 15+ SDK 和 Swift 编译器的 Mac 上运行 `make dmg`，产物位于 `dist/`。如有 Developer ID Application 证书，构建时可设置 `SIGN_IDENTITY` 选择签名身份；公证需另行完成。
 
 ### 路线 A · 当前用户直接安装
 
