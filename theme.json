@@ -17,18 +17,28 @@
       "name_zh": "正常选择",
       "windows_role": "Normal select",
       "meme_form": "抱着深灰大箭头",
-      "macos": "com.apple.coregraphics.Arrow",
+      "macos": [
+        "com.apple.coregraphics.Arrow",
+        "com.apple.coregraphics.ArrowS"
+      ],
       "macos_name": "Arrow（默认箭头）",
-      "note": "macOS 最核心的箭头指针，所有普通界面状态都会用到。"
+      "note": "macOS 最核心的箭头指针，所有普通界面状态都会用到。",
+      "appkit": "arrowCursor",
+      "trigger": "普通界面箭头"
     },
     {
       "source": "text_select",
       "name_zh": "文本选择",
       "windows_role": "Text select",
       "meme_form": "抱 I 形光标、托腮思考",
-      "macos": "com.apple.coregraphics.IBeam",
+      "macos": [
+        "com.apple.coregraphics.IBeam",
+        "com.apple.coregraphics.IBeamS"
+      ],
       "macos_name": "IBeam（文本光标）",
-      "note": "鼠标经过可选文本时显示。热点在正中，符合文本光标的定位习惯。"
+      "note": "鼠标经过可选文本时显示。热点在正中，符合文本光标的定位习惯。",
+      "appkit": "IBeamCursor",
+      "trigger": "横排文本"
     },
     {
       "source": "link_select",
@@ -37,70 +47,117 @@
       "meme_form": "伸手指向左上方",
       "macos": "com.apple.cursor.13",
       "macos_name": "Pointing（手形指针）",
-      "note": "macOS 把“手形指针”用于按钮与可点击元素，对应 Windows 的 Hand 角色。"
+      "note": "macOS 把“手形指针”用于按钮与可点击元素，对应 Windows 的 Hand 角色。",
+      "appkit": "pointingHandCursor",
+      "trigger": "链接"
     },
     {
       "source": "working_in_background",
       "name_zh": "后台运行",
       "windows_role": "Working in background",
       "meme_form": "纯蓝环、捧腹大笑",
-      "macos": "com.apple.cursor.4",
+      "macos": [
+        "com.apple.cursor.4",
+        "com.apple.cursor.5"
+      ],
       "macos_name": "Busy（可继续操作的忙碌态）",
-      "note": "对应 Windows 的 AppStarting；macOS 只在少数耗时但可交互的场景短暂出现。"
+      "note": "对应 Windows 的 AppStarting；macOS 只在少数耗时但可交互的场景短暂出现。",
+      "appkit": "dragCopyCursor",
+      "trigger": "复制拖放（如 Finder 中按住 Option 拖动文件）"
     },
     {
       "source": "vertical_resize",
       "name_zh": "垂直调整",
       "windows_role": "Vertical resize",
       "meme_form": "攀着上下双向箭头",
-      "macos": "com.apple.cursor.23",
+      "macos": [
+        "com.apple.cursor.23",
+        "com.apple.cursor.21",
+        "com.apple.cursor.22",
+        "com.apple.cursor.31",
+        "com.apple.cursor.32",
+        "com.apple.cursor.36"
+      ],
       "macos_name": "Resize N-S（上下缩放）",
-      "note": "窗口上下边缘。"
+      "note": "窗口上下边缘。",
+      "appkit": "resizeUpDownCursor",
+      "trigger": "上下分隔线及窗口上下边缘"
     },
     {
       "source": "horizontal_resize",
       "name_zh": "水平调整",
       "windows_role": "Horizontal resize",
       "meme_form": "两臂拉开左右双向箭头",
-      "macos": "com.apple.cursor.19",
+      "macos": [
+        "com.apple.cursor.19",
+        "com.apple.cursor.17",
+        "com.apple.cursor.18",
+        "com.apple.cursor.27",
+        "com.apple.cursor.28",
+        "com.apple.cursor.38"
+      ],
       "macos_name": "Resize W-E（左右缩放）",
-      "note": "窗口左右边缘。"
+      "note": "窗口左右边缘。",
+      "appkit": "resizeLeftRightCursor",
+      "trigger": "左右分隔线及窗口左右边缘"
     },
     {
       "source": "diagonal_resize_nwse",
       "name_zh": "斜向调整 1",
       "windows_role": "Diagonal resize 1",
       "meme_form": "斜拽 ↖↘ 双向箭头",
-      "macos": "com.apple.cursor.34",
+      "macos": [
+        "com.apple.cursor.34",
+        "com.apple.cursor.33",
+        "com.apple.cursor.35"
+      ],
       "macos_name": "Window NW-SE（左上-右下缩放）",
-      "note": "对应 Windows 的 SizeNWSE。"
+      "note": "对应 Windows 的 SizeNWSE。",
+      "appkit": "frameTopLeft",
+      "trigger": "窗口左上角或右下角"
     },
     {
       "source": "diagonal_resize_nesw",
       "name_zh": "斜向调整 2",
       "windows_role": "Diagonal resize 2",
       "meme_form": "斜拽 ↙↗ 双向箭头",
-      "macos": "com.apple.cursor.30",
+      "macos": [
+        "com.apple.cursor.30",
+        "com.apple.cursor.29",
+        "com.apple.cursor.37"
+      ],
       "macos_name": "Window NE-SW（右上-左下缩放）",
-      "note": "对应 Windows 的 SizeNESW。"
+      "note": "对应 Windows 的 SizeNESW。",
+      "appkit": "frameTopRight",
+      "trigger": "窗口右上角或左下角"
     },
     {
       "source": "move",
       "name_zh": "移动",
       "windows_role": "Move",
       "meme_form": "张开大手掌（画布抓手）",
-      "macos": "com.apple.coregraphics.Move",
+      "macos": [
+        "com.apple.coregraphics.Move",
+        "com.apple.cursor.25"
+      ],
       "macos_name": "Move（移动/抓手）",
-      "note": "拖动窗口、画布平移时出现。"
+      "note": "拖动窗口、画布平移时出现。",
+      "appkit": "disappearingItemCursor",
+      "trigger": "拖出可移除的工具栏项目"
     },
     {
       "source": "help_select",
       "name_zh": "帮助选择",
       "windows_role": "Help select",
       "meme_form": "抱箭头 + 大问号",
-      "macos": "com.apple.cursor.40",
+      "macos": [
+        "com.apple.cursor.40",
+        "com.apple.cursor.42"
+      ],
       "macos_name": "Help（问号指针）",
-      "note": "带帮助标记的控件上出现。"
+      "note": "带帮助标记的控件上出现。",
+      "appkit": "zoomInCursor",
+      "trigger": "放大工具"
     },
     {
       "source": "unavailable",
@@ -109,43 +166,65 @@
       "meme_form": "倒立、红色禁止符",
       "macos": "com.apple.cursor.3",
       "macos_name": "Forbidden（禁止）",
-      "note": "拖放到非法位置时出现。"
+      "note": "拖放到非法位置时出现。",
+      "appkit": "operationNotAllowedCursor",
+      "trigger": "禁止放置的区域"
     },
     {
       "source": "busy",
       "name_zh": "忙碌",
       "windows_role": "Busy",
       "meme_form": "蓝环带时钟指针、捧腹大笑",
-      "macos": "com.apple.coregraphics.Wait",
+      "macos": [
+        "com.apple.coregraphics.Wait",
+        "com.apple.cursor.43"
+      ],
       "macos_name": "Wait（等待指针）",
-      "note": "macOS 原生的 Wait 是旋转风车；本主题为静态图，不会转动。"
+      "note": "macOS 原生的 Wait 是旋转风车；本主题为静态图，不会转动。",
+      "appkit": "zoomOutCursor",
+      "trigger": "缩小工具"
     },
     {
       "source": "alternate_select",
       "name_zh": "候选选择",
       "windows_role": "Alternative select",
       "meme_form": "头顶向上箭头",
-      "macos": "com.apple.coregraphics.Alias",
+      "macos": [
+        "com.apple.coregraphics.Alias",
+        "com.apple.cursor.2"
+      ],
       "macos_name": "Alias（快捷方式箭头）",
-      "note": "Windows 的 UpArrow 在 macOS 没有同名角色，用“箭头 + 附加符号”的 Alias 承接最贴合。"
+      "note": "Windows 的 UpArrow 在 macOS 没有同名角色，用“箭头 + 附加符号”的 Alias 承接最贴合。",
+      "appkit": "dragLinkCursor",
+      "trigger": "创建链接或替身的拖放操作"
     },
     {
       "source": "precision_select",
       "name_zh": "精确选择",
       "windows_role": "Precision select",
       "meme_form": "戴眼镜抱十字准星",
-      "macos": "com.apple.cursor.7",
+      "macos": [
+        "com.apple.cursor.7",
+        "com.apple.cursor.20"
+      ],
       "macos_name": "Crosshair（十字准星）",
-      "note": "取色、截图框选等场景。"
+      "note": "取色、截图框选等场景。",
+      "appkit": "crosshairCursor",
+      "trigger": "十字准星"
     },
     {
       "source": "handwriting",
       "name_zh": "手写",
       "windows_role": "Pen / NWPen",
       "meme_form": "抱着大铅笔",
-      "macos": "com.apple.coregraphics.IBeamXOR",
+      "macos": [
+        "com.apple.coregraphics.IBeamXOR",
+        "com.apple.cursor.26"
+      ],
       "macos_name": "IBeamXOR（反色文本光标）",
-      "note": "macOS 没有钢笔指针，默认挂在反色文本光标上；如不需要可把 macos 设为 null。"
+      "note": "macOS 没有钢笔指针，默认挂在反色文本光标上；如不需要可把 macos 设为 null。",
+      "appkit": "IBeamCursorForVerticalLayout",
+      "trigger": "竖排文本"
     },
     {
       "source": "location_select",
@@ -154,7 +233,9 @@
       "meme_form": "手形 + 定位针",
       "macos": "com.apple.cursor.11",
       "macos_name": "ClosedHand（抓取手形）",
-      "note": "macOS 没有“图钉”指针，这里借用闭合手形槽位（拖动窗口/拖拽时出现）。上游这张图本身就是手形 + 定位针，视觉上最接近。"
+      "note": "macOS 没有“图钉”指针，这里借用闭合手形槽位（拖动窗口/拖拽时出现）。上游这张图本身就是手形 + 定位针，视觉上最接近。",
+      "appkit": "closedHandCursor",
+      "trigger": "抓紧并拖动画布"
     },
     {
       "source": "person_select",
@@ -163,7 +244,9 @@
       "meme_form": "手形 + 小人",
       "macos": "com.apple.cursor.12",
       "macos_name": "OpenHand（张开手形）",
-      "note": "macOS 没有“人物”指针，借用张开手形槽位（可拖拽区域上出现）。同样是一只手 + 附加小符号的造型。"
+      "note": "macOS 没有“人物”指针，借用张开手形槽位（可拖拽区域上出现）。同样是一只手 + 附加小符号的造型。",
+      "appkit": "openHandCursor",
+      "trigger": "可抓取的画布"
     }
   ]
 }

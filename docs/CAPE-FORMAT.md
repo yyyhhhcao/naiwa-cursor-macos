@@ -81,10 +81,9 @@ Mousecape 通过 `mousecloak` 调用
    所以必须常驻一个进程（Mousecape 留 `mousecloak --listen`，本仓库装 LaunchAgent）。
 2. **`Representations` 的每一项是同一帧的不同倍率**，纵向堆叠帧；
    注册时按数组顺序交给系统，`FrameCount` 单独给。
-3. **`com.apple.coregraphics.Arrow` / `.IBeam` 无视用户态注册**：调用返回
-   `kCGErrorSuccess`，但系统继续用内置位图（换尺寸、换倍率均无效）。
-   这两个由 `CGSCursorID` 维护，只有 root 权限的 helper 能替换；其余
-   `com.apple.cursor.NN` 与 `Move` / `Wait` / `Alias` / `IBeamXOR` 都能生效。
+3. 本机的普通箭头与文本光标还使用 `com.apple.coregraphics.ArrowS` 和
+   `com.apple.coregraphics.IBeamS`。补齐两个别名后，新的 AppKit 客户端读到主题图像。
+   `make verify-native` 按素材比较一个倍率的解码像素、逻辑尺寸和热点。
 
 另外，Mousecape 的 `restore.m` 在应用前会先 `CoreCursorUnregisterAll` 再
 `CoreCursorSet(0…44)` 重建内置光标表；本仓库的注入器在 apply/restore 前也做同样的事，

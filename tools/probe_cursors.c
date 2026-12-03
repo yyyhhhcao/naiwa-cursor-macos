@@ -68,7 +68,7 @@ int main(int argc, char **argv) {
     }
     connection = mainConnection();
 
-    const char *outDir = argc > 1 ? argv[1] : NULL;
+    const char *outDir = argc > 1 && argv[1][0] ? argv[1] : NULL;
     int scanFrom = argc > 2 ? atoi(argv[2]) : 1;
     int scanTo = argc > 3 ? atoi(argv[3]) : 60;
     if (outDir) {
@@ -79,6 +79,7 @@ int main(int argc, char **argv) {
 
     const char *names[] = {
         "com.apple.coregraphics.Arrow",   "com.apple.coregraphics.IBeam",
+        "com.apple.coregraphics.ArrowS",   "com.apple.coregraphics.IBeamS",
         "com.apple.coregraphics.IBeamXOR", "com.apple.coregraphics.Alias",
         "com.apple.coregraphics.Copy",    "com.apple.coregraphics.Move",
         "com.apple.coregraphics.ArrowCtx", "com.apple.coregraphics.Wait",
@@ -138,7 +139,7 @@ int main(int argc, char **argv) {
                (size_t)CGImageGetHeight(image), frames, hotSpot.x, hotSpot.y);
         if (outDir) {
             char path[1024];
-            snprintf(path, sizeof(path), "%s/coregraphics-%s.png", outDir, names[i] + 21);
+            snprintf(path, sizeof(path), "%s/coregraphics-%s.png", outDir, names[i] + strlen("com.apple.coregraphics."));
             writePNG(image, path);
         }
         CGImageRelease(image);

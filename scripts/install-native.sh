@@ -35,6 +35,7 @@ if [ ! -f "$SUPPORT/backup-original/metadata.tsv" ]; then
   "$BIN" dump "$SUPPORT/backup-original" >/dev/null
   say "已备份系统原始光标 → $SUPPORT/backup-original"
 else
+  "$BIN" backup-aliases "$SUPPORT/backup-original"
   say "保留已有备份：$SUPPORT/backup-original"
 fi
 
@@ -65,10 +66,9 @@ say "已写入 $PLIST"
 # 4. 加载并启动
 launchctl bootout "gui/$UID/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$UID" "$PLIST"
-launchctl kickstart -k "gui/$UID/$LABEL"
 sleep 2
 
-if launchctl print "gui/$UID/$LABEL" >/dev/null 2>&1; then
+if launchctl print "gui/$UID/$LABEL" | grep -E "^[[:space:]]*state = running$" >/dev/null; then
   say "常驻 agent 已启动，登录后自动生效"
 else
   die "agent 启动失败，查看 $SUPPORT/agent.log"
@@ -77,6 +77,6 @@ fi
 cat <<EOF
 
 下一步自检：
-  make verify-native      # 用探测工具确认主题光标已注册
+  make verify-native      # 逐款核对 AppKit 光标的图像和热点
   bash scripts/uninstall-native.sh   # 一键还原系统光标
 EOF

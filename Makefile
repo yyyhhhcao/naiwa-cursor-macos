@@ -4,7 +4,7 @@ PYTHON ?= python3
 CAPE   := dist/Naiwa-macOS.cape
 LABEL  := com.github.naiwa-cursor-macos.agent
 
-.PHONY: help build verify check install uninstall verify-native probe install-mousecape uninstall-mousecape clean
+.PHONY: try help build verify check install uninstall verify-native probe install-mousecape uninstall-mousecape clean
 
 help: ## 显示可用命令
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -24,8 +24,15 @@ install: $(CAPE) ## 原生安装：编译注入器 + 常驻 agent（推荐）
 uninstall: ## 卸载原生安装并还原系统光标
 	bash scripts/uninstall-native.sh
 
-verify-native: ## 确认主题光标是否真的注册生效
-	$(PYTHON) tools/verify_native.py
+build/native_roles: tools/native_roles.m
+	@mkdir -p build
+	clang -O2 -fobjc-arc -framework AppKit -framework CoreGraphics $< -o $@
+
+verify-native: build/native_roles ## 按素材比对 AppKit 实际返回的图像和热点
+	./build/native_roles verify "$(CURDIR)"
+
+try: build/native_roles ## 打开原生光标试用窗口
+	./build/native_roles try "$(CURDIR)"
 
 probe: ## 导出本机全部光标图像，便于人工核对映射
 	$(PYTHON) tools/verify_mapping.py

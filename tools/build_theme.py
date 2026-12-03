@@ -163,6 +163,8 @@ def build(theme_path: Path, canvas_override: int | None) -> dict:
         # 允许一个素材同时写入多个标识符（如 Link / Pointing 两种命名同时覆盖）。
         targets = [macos] if isinstance(macos, str) else list(macos)
         for target in targets:
+            if target in cape_cursors:
+                raise ValueError(f"重复分配的光标槽位：{target}")
             cape_cursors[target] = {
                 "FrameCount": 1,
                 "FrameDuration": float(theme.get("frame_duration", 1.0)),
@@ -202,8 +204,9 @@ def build(theme_path: Path, canvas_override: int | None) -> dict:
         "identifier": theme["identifier"],
         "canvas_points": canvas,
         "scales": scales,
-        "mapped": len(cape_cursors),
-        "skipped": len(report_cursors) - len(cape_cursors),
+        "slots": len(cape_cursors),
+        "mapped": sum(bool(row["macos"]) for row in report_cursors),
+        "skipped": sum(not row["macos"] for row in report_cursors),
         "cape_sha256": hashlib.sha256(cape_path.read_bytes()).hexdigest(),
         "cursors": report_cursors,
     }
@@ -292,7 +295,7 @@ def main() -> int:
     print(f"构建主题：{args.theme}")
     report = build(Path(args.theme), args.canvas)
     print(
-        f"\n完成：{report['mapped']} 个指针已映射，{report['skipped']} 个跳过\n"
+        f"\n完成：{report['mapped']} 款素材映射至 {report['slots']} 个槽位，{report['skipped']} 个跳过\n"
         f"  {ROOT / report['cape']}\n  assets/preview.png\n  build/report.json"
     )
     return 0

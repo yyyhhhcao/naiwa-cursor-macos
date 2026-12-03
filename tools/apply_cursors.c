@@ -44,6 +44,7 @@ static CGSConnectionID connection;
 
 static const char *CORE_NAMES[] = {
     "com.apple.coregraphics.Arrow",    "com.apple.coregraphics.IBeam",
+    "com.apple.coregraphics.ArrowS",   "com.apple.coregraphics.IBeamS",
     "com.apple.coregraphics.IBeamXOR", "com.apple.coregraphics.Alias",
     "com.apple.coregraphics.Copy",     "com.apple.coregraphics.Move",
     "com.apple.coregraphics.ArrowCtx", "com.apple.coregraphics.Wait",
@@ -165,12 +166,12 @@ static int dumpOne(const char *name, void *ctx) {
 
     char indexPath[1400];
     snprintf(indexPath, sizeof(indexPath), "%s/metadata.tsv", dir);
+    if (saved == 0) return 0;
     FILE *out = fopen(indexPath, "a");
-    if (out) {
-        fprintf(out, "%s\t%.0f\t%.0f\t%.0f\t%.0f\t%zu\t%.4f\t%d\n", name, size.width, size.height,
+    if (!out) return 0;
+    fprintf(out, "%s\t%.0f\t%.0f\t%.0f\t%.0f\t%zu\t%.4f\t%d\n", name, size.width, size.height,
                 hot.x, hot.y, frames, duration, saved);
-        fclose(out);
-    }
+    if (fclose(out) != 0) return 0;
     printf("  dump %-40s %3.0fx%-3.0f hot=(%.0f,%.0f) frames=%zu reps=%d\n", name, size.width,
            size.height, hot.x, hot.y, frames, saved);
     return saved > 0;
@@ -190,6 +191,32 @@ static int doDump(const char *dir) {
         count += dumpOne(name, (void *)dir) > 0;
     }
     printf("\n已备份 %d 个光标 → %s\n", count, dir);
+    return count > 0 ? 0 : 1;
+}
+
+/* Older backups predate ArrowS and IBeamS. Keep every existing entry intact. */
+static int backupMissingAliases(const char *dir) {
+    char indexPath[1400];
+    snprintf(indexPath, sizeof(indexPath), "%s/metadata.tsv", dir);
+    FILE *index = fopen(indexPath, "r");
+    if (!index) return 1;
+    const char *aliases[] = {"com.apple.coregraphics.ArrowS", "com.apple.coregraphics.IBeamS"};
+    bool present[2] = {false, false};
+    char line[1024];
+    while (fgets(line, sizeof(line), index)) {
+        line[strcspn(line, "\t")] = '\0';
+        for (int i = 0; i < 2; ++i)
+            if (strcmp(line, aliases[i]) == 0) present[i] = true;
+    }
+    fclose(index);
+    for (int i = 0; i < 2; ++i) {
+        if (present[i]) continue;
+        CGPoint hot;
+        CGImageRef original = createImage(connection, aliases[i], &hot);
+        if (!original) continue;  /* Absent on some releases. */
+        CGImageRelease(original);
+        if (!dumpOne(aliases[i], (void *)dir)) return 1;
+    }
     return 0;
 }
 
@@ -355,7 +382,7 @@ static int applyCape(const char *capePath, const char *filter) {
     free(values);
     CFRelease(plist);
     printf("\n已注册 %d 个光标，失败 %d 个\n", applied, failed);
-    return applied > 0 ? 0 : 1;
+    return applied > 0 && failed == 0 ? 0 : 1;
 }
 
 int main(int argc, char **argv) {
@@ -370,6 +397,7 @@ int main(int argc, char **argv) {
     if (!loadSkyLight()) return 1;
 
     if (strcmp(argv[1], "dump") == 0) return doDump(argv[2]);
+    if (strcmp(argv[1], "backup-aliases") == 0) return backupMissingAliases(argv[2]);
     if (strcmp(argv[1], "restore") == 0) return doRestore(argv[2]);
     if (strcmp(argv[1], "apply") == 0) return applyCape(argv[2], argc >= 4 ? argv[3] : NULL);
     if (strcmp(argv[1], "serve") == 0) {

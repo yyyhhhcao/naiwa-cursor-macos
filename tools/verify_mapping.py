@@ -33,7 +33,7 @@ KNOWN_LAZY = {
 
 
 def compile_probe() -> bool:
-    if PROBE_BIN.exists():
+    if PROBE_BIN.exists() and PROBE_BIN.stat().st_mtime >= PROBE_SRC.stat().st_mtime:
         return True
     PROBE_BIN.parent.mkdir(parents=True, exist_ok=True)
     command = [
@@ -85,7 +85,7 @@ def main() -> int:
             continue
         for identifier in [targets] if isinstance(targets, str) else targets:
             info = table.get(identifier)
-            if info:
+            if info and info["width"] != "-":
                 state = "已注册"
                 detail = (f"{info['width']}x{info['height']}", info["frames"], info["hotspot"])
             elif identifier in KNOWN_LAZY:
